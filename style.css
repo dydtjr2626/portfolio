@@ -34,14 +34,8 @@ details p{margin-top:12px!important}
 header{position:relative}
 h1 span{display:inline-block}
 .scroll{position:absolute;bottom:28px;font:400 11px Montserrat,sans-serif;letter-spacing:.5em;color:var(--muted)}
-.marquee{overflow:hidden;white-space:nowrap;border-block:1px solid var(--line);padding:22px 0}
-.marquee div{display:inline-flex}
-.marquee span{font-size:clamp(28px,5vw,56px);font-weight:800;padding-right:64px;color:#6e6e6e}
-.marquee span:nth-child(odd){color:var(--fg)}
-.marquee span::after{content:".";color:var(--dot);margin-left:6px}
 .motion h1 span,.motion h1 i{display:inline-block;animation:rise .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,4) * .12s)}
 .motion .kicker,.motion .tagline{animation:rise 1s .6s both}
-.motion .marquee div{animation:slide 40s linear infinite}
 .motion .scroll{animation:bob 2s ease-in-out infinite}
 .motion .reveal{opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}
 .motion .reveal.seen{opacity:1;transform:none}
@@ -82,7 +76,8 @@ section.pin{max-width:none;padding:100px 0;scroll-margin-top:0}
 .who{margin:22px 0 0;font-size:15px;color:#a8a8a8}
 .actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:28px 0 0}
 .actions a{border:1px solid var(--fg);padding:8px 22px;text-decoration:none;font-size:14px}
-.actions a:hover,.actions a:focus-visible{background:var(--fg);color:var(--bg)}
+.actions a:hover,.actions a:focus-visible,.actions .primary-action{background:var(--fg);color:var(--bg)}
+.actions .primary-action:hover{background:#d6d6d6}
 .main-work{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:start;padding:48px 0;border-top:1px solid var(--line)}
 .main-work .shot img,.small .shot img{object-fit:contain}
 .main-work b{font:400 11px Montserrat,sans-serif;letter-spacing:.25em;color:var(--muted)}
@@ -119,6 +114,8 @@ section.pin{max-width:none;padding:100px 0;scroll-margin-top:0}
 .main-work .shot img{height:auto}
 .main-work b,.body b{font-size:13px;letter-spacing:.18em}
 .main-work h3{font-size:26px}
+.work-result{margin:0;color:#d6d6d6;line-height:1.65}
+#works{scroll-margin-top:88px;padding-top:48px}
 .main-work dl{display:grid;grid-template-columns:90px 1fr;gap:12px 20px;font-size:16px}
 .main-work dt{margin:0;font-size:14px}
 .cases{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
@@ -169,4 +166,4 @@ button{font:inherit;font-size:14px;color:var(--fg);background:none;border:1px so
 mark{background:#ffe58a;color:#111}
 @media(max-width:700px){nav{padding:14px 16px;flex-wrap:wrap}nav div{width:100%;justify-content:space-between;gap:8px;font-size:13px}section,footer{padding:88px 20px}.scene{grid-template-columns:1fr;gap:12px}.figures{grid-template-columns:1fr;gap:32px}.grid{grid-template-columns:1fr;gap:56px}h2{margin-bottom:40px}}
 @media(max-width:700px){.pinned .slide{padding:130px 20px 60px}.pinned .work h3{font-size:17px}.pinned .work p{font-size:13px}}
-@media print{.full{display:block}nav,button,.marquee,.scroll,#progress{display:none}.reveal{opacity:1!important;transform:none!important}header{min-height:0}section,footer{padding:24px 0}body{background:#fff;color:#000}.scene p,.scene .point,.body p{color:#000}}
+@media print{.full{display:block}nav,button,.scroll,#progress{display:none}.reveal{opacity:1!important;transform:none!important}header{min-height:0}section,footer{padding:24px 0}body{background:#fff;color:#000}.scene p,.scene .point,.body p{color:#000}}
