@@ -1,79 +1,90 @@
-const links = [...document.querySelectorAll('nav div a')];
-const watcher = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    links.forEach(a => a.classList.toggle('on', a.hash === '#' + entry.target.id));
-  }
-}, { rootMargin: '-40% 0px -55% 0px' });
-links.forEach(a => watcher.observe(document.querySelector(a.hash)));
 
-const bar = document.getElementById('progress');
-const onScroll = () => {
-  const room = document.documentElement.scrollHeight - innerHeight;
-  bar.style.transform = `scaleX(${room > 0 ? scrollY / room : 0})`;
-};
-addEventListener('scroll', onScroll, { passive: true });
-onScroll();
-
-if (document.documentElement.classList.contains('motion')) {
-  const shower = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('seen');
-      shower.unobserve(entry.target);
+const chips='000000000000000000000000000000000000222200000000000000000000000000000000000000000000000000000000000000000022211121112111122220000000000000000000000000000000000000000000000000000002211111111111112111122222200000000000000000000000000000000000000000000000002222111111111111111111112111122000000000000000000000000000000000000000000022111111111111111111111111111111111100000000000000000000000000000000000000022111111211111111111111111111111111211120000000000000000000000000000000000002111211111111111111111111111111111111112212000000000000000000000000000000002111111111111111111111111111111111111111121112200000000000000000000000000000211111111111121111111111111111111111111121211111200000000000000000000000000211111111111111111111111111111111111111111122111111100000000000000000000000021111111111111111111111111111111111111111111211111121200000000000000000000001111111111111111111111111111111112111111111112111111111220000000000000000000211111111111111111111111111111111111111111121211111111111120000000000000000021211111111111111111111111111111111111111111112211111111111100000000000000002111111111111111111111111111111111111111111111121111111111111100000000000000021111111111111111111111111111111211111111111112111111211111211100000000000001111111111111121111111111111111111111111111111121111111111111111100000000000112111111121111111111111111111111111111111111111211111111121111111100000000001111111111111111111211111111111111111111111112112111111111111211111000000000111111111111111111111111111111111111111111111111211111111111111111112000000021111111111111111111111111111111111111111111111112111111111111111111110000000211111112111111111111111111111111111111111111111121111111111111111111110000021111111111111111111111111111111111111111111111111211111111111111111111100000211111111111111111111111111111111111111111111111112111111111111111111111100001111111111111111111111111111111111111111111111111121111111111111111111111000211111111111111111112111111111211111111111111111111211111111111111111111120002111111111111111111111111111111211111111111111111112111111111111111111111120021111111111111111111111111111111111111111111111111211112111111111111111111100111111111111111111111111111111111111111111111111112111111111211111111111111021111121111111111111111111111111111112111111111111121111111111111111111111120211111111211111111111111111111111211111111111111111211111111111111111111111102111111111111111111111111111111111111111111111111112121111112111111111111111021111111111111111111111111111111111111111111111111121111111111111111111111112112111111111111111111111111111111111112111111111111111111111111111211111111122111111111111111111111111111111111111112111111111111211111111111111111111111211111111111111111111111111111111111111111111111111112111111111111111111111110111111111111111111111111111111111111111111211121111121111111111111111211111102111111111111111111111111111111111111111111111111111211111111111111111111112001221111111111111111111111111111111111111111111111112111211111111111111111110011111111111111111111111111111111111111111111111111121111111111111112111111200211112111111111111111111111111111111111111111111111211121111111111111112112002111111121111111111111111111111111111111111111111111211111111111111111111100002111111111111111111111111111111111111111111111111112111111111111111111111000021111111111111111111111111111111111111111111111111121111111111121111111110000211111111111211111111111111111111111111111111111111211111111111111111112000000111111111111111111111111111111111111111211111111111211111111111111111120000002111111111111111111111111111112111111111111111112112111211111111111111000000001211111111111111111111111111211112111111111111111121111111111111111210000000021211111111211111111111111121111111111112111111111221211111111111111000000000011111111111111111111111111111111111111111111111111211111111111111120000000000021111111111111111111111111111111111111111111111112111111111111111000000000000211111111111111111111111111111111111111111111111112111111111111100000000000000211111111111111111111111111111111111111111111111121112111111110000000000000000211111111111111111121111111111211111111111111111121111121121100000000000000000111111111111111111111111121111111111111111111111211111111110000000000000000000111111112111111111111111111111111111111111111112211211111000000000000000000000111111111211111111111111111111111111111111111112211121100000000000000000000000111111111111111111111111111111111111111111111122121100000000000000000000000000011211111111111111112111111111111111111111111121110000000000000000000000000000011111111111111111111111111111111111112111111121000000000000000000000000000000021111111111111111111111211111111211111111111000000000000000000000000000000000001111112111111112111111111111111112111111000000000000000000000000000000000000000212111111121111111111111111112111111100000000000000000000000000000000000000000011211111111111111111111111111121000000000000000000000000000000000000000000000000211121111111211111112111112000000000000000000000000000000000000000000000000000000111211111121211122100000000000000000000000000000';
+const canvas=document.getElementById('wafer');
+const ctx=canvas.getContext('2d');
+function drawMap(defectsOnly){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(let i=0;i<chips.length;i++){
+    if(chips[i]==='0')continue;
+    const x=i%77*8,y=Math.floor(i/77)*8;
+    if(chips[i]==='1'){
+      if(defectsOnly)continue;
+      ctx.fillStyle='#47847b';
+      ctx.fillRect(x+1,y+1,6,6);
+    }else{
+      ctx.strokeStyle='#993e18';ctx.lineWidth=2;
+      ctx.strokeRect(x+1.5,y+1.5,5,5);
     }
-  }, { threshold: 0.12 });
-  document.querySelectorAll('.reveal').forEach(el => shower.observe(el));
-}
-
-const pins = [...document.querySelectorAll('section.pin')];
-const clamp = v => Math.min(1, Math.max(0, v));
-const canPin = () => document.documentElement.classList.contains('motion') && innerHeight >= 600;
-let queued = false;
-function paint() {
-  queued = false;
-  if (!document.documentElement.classList.contains('pinned')) return;
-  for (const pin of pins) {
-    const box = pin.getBoundingClientRect();
-    const slides = pin.querySelectorAll('.slide');
-    const position = clamp(-box.top / (box.height - innerHeight)) * slides.length;
-    const enter = clamp(1 - box.top / innerHeight);
-    const backdrop = pin.querySelector('.backdrop');
-    backdrop.style.transform = `scale(${0.82 + 0.18 * enter})`;
-    backdrop.style.borderRadius = `${40 * (1 - enter)}px`;
-    const current = Math.min(slides.length - 1, Math.floor(position));
-    slides.forEach((slide, i) => {
-      let d = position - (i + 0.5);
-      if ((i === 0 && d < 0) || (i === slides.length - 1 && d > 0)) d = 0;
-      slide.style.opacity = clamp((0.51 - Math.abs(d)) / 0.2);
-      slide.style.transform = `translateY(${-d * 70}px)`;
-      const shot = slide.querySelector('.shot');
-      if (shot) shot.style.transform = `scale(${1 - Math.min(Math.abs(d), 0.6) * 0.3})`;
-      slide.classList.toggle('now', i === current);
-    });
-    pin.querySelector('.count b').textContent = String(current + 1).padStart(2, '0');
   }
 }
-const request = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
-function setPinned() {
-  const on = canPin();
-  document.documentElement.classList.toggle('pinned', on);
-  if (!on) document.querySelectorAll('.slide,.shot').forEach(el => el.removeAttribute('style'));
-  request();
-}
-addEventListener('scroll', request, { passive: true });
-addEventListener('resize', setPinned);
-setPinned();
-
-// 키보드로 숨은 장면의 링크에 가면 그 장면으로 스크롤한다
-for (const pin of pins) {
-  const slides = [...pin.querySelectorAll('.slide')];
-  pin.addEventListener('focusin', event => {
-    const i = slides.indexOf(event.target.closest('.slide'));
-    if (i < 0 || slides[i].classList.contains('now') || !canPin()) return;
-    const top = pin.getBoundingClientRect().top + scrollY;
-    scrollTo(0, top + (pin.offsetHeight - innerHeight) * (i + 0.5) / slides.length);
+if(ctx){
+  drawMap(false);
+  const filter=document.getElementById('defect-filter');
+  filter.hidden=false;
+  filter.addEventListener('click',()=>{
+    const on=filter.getAttribute('aria-pressed')!=='true';
+    filter.setAttribute('aria-pressed',String(on));
+    drawMap(on);
+    const panel=filter.closest('figure');
+    panel.classList.remove('map-sweep');
+    void panel.offsetWidth;
+    panel.classList.add('map-sweep');
   });
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const desktop=matchMedia('(min-width:891px)');
+const chapters=Array.from(document.querySelectorAll('.chapter'));
+const photos=Array.from(document.querySelectorAll('.stack img'));
+const links=Array.from(document.querySelectorAll('.index a'));
+const progress=document.querySelector('.progress');
+let active=-1,scheduled=false;
+function update(){
+  scheduled=false;
+  const travel=document.documentElement.scrollHeight-innerHeight;
+  progress.style.transform='scaleX('+Math.max(0,Math.min(1,travel>0?scrollY/travel:0))+')';
+  if(!desktop.matches || !photos.length)return;
+  const line=innerHeight*.53;
+  const found=chapters.findIndex(chapter=>chapter.getBoundingClientRect().bottom>=line);
+  const index=found<0?chapters.length-1:found;
+  if(active===index)return;
+  active=index;
+  photos.forEach((photo,i)=>{
+    photo.classList.toggle('active',i===index);
+    photo.setAttribute('aria-hidden',String(i!==index));
+    if(i===index)links[i].setAttribute('aria-current','true');
+    else links[i].removeAttribute('aria-current');
+  });
+}
+function schedule(){
+  if(scheduled)return;
+  scheduled=true;
+  requestAnimationFrame(update);
+}
+if (photos.length && chapters.length === photos.length) document.body.classList.add('enhanced');
+if (!reduced.matches) document.body.classList.add('motion');
+addEventListener('scroll',schedule,{passive:true});
+addEventListener('resize',schedule);
+update();
+
+if('IntersectionObserver' in window){
+  const entrance=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(!entry.isIntersecting)continue;
+      entry.target.classList.add('entered');
+      entrance.unobserve(entry.target);
+    }
+  },{threshold:.12});
+  document.querySelectorAll('.flow,.scene,.case,.small,.figures').forEach(el=>entrance.observe(el));
+}
+
+const selection = document.querySelector('.workflow-candidates');
+if (selection && !reduced.matches && 'IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    if (!reduced.matches) selection.classList.add('arrived');
+    observer.disconnect();
+  }, {threshold:.75});
+  observer.observe(selection);
 }
 
 const copy = document.getElementById('copy');
