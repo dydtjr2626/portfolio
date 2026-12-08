@@ -91,6 +91,8 @@ section.pin{max-width:none;padding:100px 0;scroll-margin-top:0}
 .small p{margin:0;font-size:13px;color:#a8a8a8;line-height:1.7}
 .ai{margin:40px 0 0;font-size:13px;color:var(--muted)}
 .small p.note{font-size:13px;color:var(--muted)}
+.small p.learned{font-size:14px;color:#d6d6d6;line-height:1.6}
+.small p.learned b{display:block;font:400 11px Montserrat,"Pretendard Variable",sans-serif;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
 .soon{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0;padding:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted)}
 .soon b{color:var(--fg,#f2f2f2)}
 .flow{grid-column:1/-1;margin-top:8px}
