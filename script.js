@@ -96,3 +96,108 @@ if (copy) copy.addEventListener('click', async () => {
     copy.textContent = '복사하지 못했습니다';
   }
 });
+
+(function(){
+  const base=document.getElementById('wafer');
+  if(!base||!base.getContext('2d')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const top=document.createElement('canvas'), x=top.getContext('2d');
+  top.width=616; top.height=528; top.setAttribute('aria-hidden','true');
+  for(let i=0;i<chips.length;i++){
+    if(chips[i]!=='2')continue;
+    const px=i%77*8, py=Math.floor(i/77)*8;
+    x.fillStyle='#c2491c'; x.fillRect(px+1,py+1,6,6);
+  }
+  base.parentElement.style.position='relative';
+  top.style.cssText='position:absolute;pointer-events:none;margin:0;max-width:none;animation:none;background:none;opacity:0';
+  base.after(top);
+  const clamp=v=>Math.min(1,Math.max(0,v)); let wait=false;
+  // 데스크톱에서 첫 화면이 한 화면에 들어오면, 효과가 끝날 때까지 첫 화면을 붙잡아 둔다
+  const hero=document.querySelector('.hero'), cover=hero.querySelector('.research-cover');
+  let hold=0, bar=66;
+  function pin(){
+    hero.style.height=''; cover.style.position=''; cover.style.top=''; hold=0;
+    bar=document.querySelector('header').offsetHeight;
+    if(innerWidth>890&&cover.offsetHeight+bar<=innerHeight){
+      hold=Math.round(innerHeight*.3);
+      hero.style.height=(hero.offsetHeight+hold)+'px'; cover.style.position='sticky'; cover.style.top=bar+'px';
+    }
+  }
+  function frame(){
+    wait=false;
+    // 웨이퍼가 처음 보이는 위치에서 위로 올라간 만큼 눕힌다
+    const mid=base.offsetParent.getBoundingClientRect().top+base.offsetTop+base.offsetHeight/2;
+    const from=Math.min(mid+scrollY, innerHeight*.55);
+    const p=hold?clamp((bar-hero.getBoundingClientRect().top)/hold):clamp((from-mid)/160);
+    top.style.left=base.offsetLeft+'px'; top.style.top=base.offsetTop+'px';
+    top.style.width=base.offsetWidth+'px'; top.style.height=base.offsetHeight+'px';
+    const tilt='perspective(900px) rotateX('+(52*p)+'deg) rotateZ('+(-14*p)+'deg)';
+    base.style.transform=p?tilt:''; top.style.transform=tilt+' translateZ('+(54*p)+'px)';
+    top.style.opacity=clamp(p*4);
+  }
+  const ask=()=>{if(!wait){wait=true;requestAnimationFrame(frame)}};
+  addEventListener('scroll',ask,{passive:true}); addEventListener('resize',()=>{pin();ask()}); pin(); frame();
+})();
+
+(function(){
+  const root=document.documentElement, box=document.querySelector('.reveal-intro');
+  if(!root.classList.contains('intro-on'))return;
+  window.introStarted=true;
+  const cv=box.querySelector('canvas'), x=cv.getContext('2d'), skip=box.querySelector('button');
+  const W=innerWidth, H=innerHeight, dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=W*dpr; cv.height=H*dpr; x.scale(dpr,dpr);
+  const S=Math.min(W*.8,H*.58,520), CY=H*.43, k=S/616;
+  const clamp=v=>Math.min(1,Math.max(0,v)), ease=t=>1-Math.pow(1-t,3);
+  const dots=[];
+  for(let i=0;i<chips.length;i++){
+    if(chips[i]==='0')continue;
+    const cx=i%77*8, cy=Math.floor(i/77)*8, px=(cx-308)*k, py=(cy-264)*k;
+    dots.push({px,py,bad:chips[i]==='2',d:Math.hypot(px,py)/(S/2),line:cy/528});
+  }
+  const photo=new Image(); let ready=false;
+  photo.onload=()=>{ready=true}; photo.src='wafer-photo.webp';
+  let start=null, born=null, done=false, raf=0;
+  function draw(t){
+    x.clearRect(0,0,W,H);
+    x.save(); x.translate(W/2,CY);
+    const up=ease(clamp(t/700));
+    if(ready){ // 사진이 일어서며 나타났다가 칩 지도로 바뀐다
+      x.save(); x.scale(.86+.14*up,(.86+.14*up)*(.3+.7*up));
+      x.globalAlpha=clamp(t/300)*(1-clamp((t-850)/550));
+      x.drawImage(photo,-S/2,-S*528/616/2,S,S*528/616);
+      x.restore();
+    }
+    for(const d of dots){
+      const p=clamp((t-800-d.d*380)/220); if(!p)continue;
+      x.globalAlpha=p;
+      if(d.bad&&t>1300+d.line*450){x.strokeStyle='#993e18';x.lineWidth=2*k;x.strokeRect(d.px+1.5*k,d.py+1.5*k,5*k,5*k)}
+      else{x.fillStyle='#47847b';x.fillRect(d.px+k,d.py+k,6*k,6*k)}
+    }
+    x.restore();
+  }
+  function leave(fast){
+    if(done)return; done=true; cancelAnimationFrame(raf);
+    try{sessionStorage.setItem('intro-seen','1')}catch(e){}
+    removeEventListener('keydown',key); removeEventListener('wheel',now); removeEventListener('touchmove',now); removeEventListener('scroll',now);
+    draw(1e5);
+    const r=document.getElementById('wafer').getBoundingClientRect(), seen=r.top<H*.9&&r.width>0;
+    cv.style.transformOrigin='50% '+(CY/H*100)+'%';
+    if(!fast&&seen&&scrollY<10)cv.style.transform=`translate(${r.left+r.width/2-W/2}px,${r.top+r.height/2-CY}px) scale(${r.width/S})`;
+    else if(!seen)fast=true;
+    box.classList.add('leaving'); if(fast)box.classList.add('fast');
+    document.getElementById('top').focus({preventScroll:true});
+    setTimeout(()=>root.classList.remove('intro-on'),fast?250:750);
+  }
+  const now=()=>leave(true);
+  // Tab 은 건너뛰기에 머물고, Esc 와 버튼(Enter·Space)만 닫는다. 방향키 등은 스크롤이 일어나면 닫힌다
+  const key=e=>{if(e.key==='Tab'){e.preventDefault();skip.focus()}else if(e.key==='Escape'){e.preventDefault();leave(true)}};
+  function tick(ts){
+    if(born===null)born=ts;
+    if(start===null&&(ready||ts-born>700))start=ts;
+    if(start!==null){const t=ts-start; draw(t); if(t>500)box.classList.add('named'); if(t>2200){leave(false);return}}
+    raf=requestAnimationFrame(tick);
+  }
+  addEventListener('keydown',key); addEventListener('wheel',now,{passive:true}); addEventListener('touchmove',now,{passive:true}); addEventListener('scroll',now,{passive:true});
+  box.addEventListener('click',now);
+  skip.focus({preventScroll:true});
+  raf=requestAnimationFrame(tick);
+})();
